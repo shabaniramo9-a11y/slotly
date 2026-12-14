@@ -28,13 +28,9 @@ const { data: listener } = supabase.auth.onAuthStateChange(
   (_event, session) => {
   setSession(session);
 
-if (session) {
-  loadShop();
-  loadServices();
-} else {
+if (!session) {
   setShopName("");
   setServices([]);
-}
 }
   );
 
@@ -48,6 +44,7 @@ if (session) {
   const [activePage, setActivePage] = useState("Dashboard");
   const [appointments, setAppointments] = useState([]);
   const [services, setServices] = useState([]);
+  const [barbers, setBarbers] = useState([]);
   const [shopName, setShopName] = useState("");
   async function handleLogin() {
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -110,6 +107,41 @@ if (session) {
 
   setServices(data || []);
 }
+
+  async function loadBarbers() {
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !userData.user) return;
+
+  const { data: shop, error: shopError } = await supabase
+    .from("shops")
+    .select("id")
+    .eq("owner_id", userData.user.id)
+    .maybeSingle();
+
+  if (shopError || !shop) return;
+
+  const { data, error } = await supabase
+    .from("barbers")
+    .select("*")
+    .eq("shop_id", shop.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  setBarbers(data || []);
+}
+  React.useEffect(() => {
+  if (session) {
+    loadShop();
+    loadServices();
+    loadBarbers();
+  }
+}, [session]);
   const menu = [ 
     { name: "Dashboard", icon: LayoutDashboard },
     { name: "Appointments", icon: CalendarDays },
