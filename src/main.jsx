@@ -17,10 +17,10 @@ import { supabase } from "./supabase";
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
   const [appointments, setAppointments] = useState([]);
-const [activePage, setActivePage] = useState("Dashboard");
-const [appointments, setAppointments] = useState([]);
+
+
 const [shopName, setShopName] = useState("");
-  const menu = [
+  const menu = [ 
     { name: "Dashboard", icon: LayoutDashboard },
     { name: "Appointments", icon: CalendarDays },
     { name: "Customers", icon: Users },
