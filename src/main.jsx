@@ -1,16 +1,7 @@
-
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { CalendarDays, Users, Scissors, LayoutDashboard, Settings, Clock, Plus, Menu, TrendingUp } from "lucide-react";
 import { supabase } from "./supabase";
-import {
-  CalendarDays,
-  Users,
-  Scissors,
-  LayoutDashboard,
-  Settings,
-  Clock,
-  Plus,
-  Menu,
-  TrendingUp,
-} from "lucide-react";
 
 import "./style.css";
 
