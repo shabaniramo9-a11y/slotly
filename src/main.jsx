@@ -13,7 +13,7 @@ import {
   TrendingUp
 } from "lucide-react";
 import "./style.css";
-
+import { supabase } from "./supabase";
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
   const [appointments, setAppointments] = useState([]);
