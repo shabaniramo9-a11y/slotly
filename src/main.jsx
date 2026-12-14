@@ -45,9 +45,8 @@ const { data: listener } = supabase.auth.onAuthStateChange(
   const [password, setPassword] = useState("");
   const [activePage, setActivePage] = useState("Dashboard");
   const [appointments, setAppointments] = useState([]);
-
-
-const [shopName, setShopName] = useState("");
+  const [services, setServices] = useState([]);
+  const [shopName, setShopName] = useState("");
   async function handleLogin() {
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
