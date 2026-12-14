@@ -15,6 +15,8 @@ import {
 import "./style.css";
 import { supabase } from "./supabase";
 function App() {
+const [session, setSession] = useState(null);
+const [email, setEmail] = useState("");
   const [activePage, setActivePage] = useState("Dashboard");
   const [appointments, setAppointments] = useState([]);
 
