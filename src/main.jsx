@@ -28,11 +28,13 @@ const { data: listener } = supabase.auth.onAuthStateChange(
   (_event, session) => {
   setSession(session);
 
-  if (session) {
-    loadShop();
-  } else {
-    setShopName("");
-  }
+if (session) {
+  loadShop();
+  loadServices();
+} else {
+  setShopName("");
+  setServices([]);
+}
 }
   );
 
