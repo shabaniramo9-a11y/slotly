@@ -199,7 +199,17 @@ if (!session) {
             <div className="empty-state">
               <Scissors size={30} />
               <h3>Your services</h3>
-              <p>Your services will be loaded from your database.</p>
+{services.length === 0 ? (
+  <p>No services added yet.</p>
+) : (
+  services.map((service) => (
+    <div key={service.id}>
+      <strong>{service.name}</strong>
+      <p>{service.description}</p>
+      <p>{service.duration_minutes} minutes · €{(service.price_cents / 100).toFixed(2)}</p>
+    </div>
+  ))
+)}
             </div>
           </>
         );
