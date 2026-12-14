@@ -171,7 +171,7 @@ function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <strong>My Barbershop</strong>
+          FADEN
           <small>Owner account</small>
         </div>
       </aside>
