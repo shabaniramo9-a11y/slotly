@@ -24,11 +24,16 @@ const [session, setSession] = useState(null);
       setSession(data.session);
     }
   });
+const { data: listener } = supabase.auth.onAuthStateChange(
+  (_event, session) => {
+  setSession(session);
 
-  const { data: listener } = supabase.auth.onAuthStateChange(
-    (_event, session) => {
-      setSession(session);
-    }
+  if (session) {
+    loadShop();
+  } else {
+    setShopName("");
+  }
+}
   );
 
   return () => {
@@ -55,6 +60,28 @@ const [shopName, setShopName] = useState("");
   }
 
   setSession(data.session);
+  }
+  async function loadShop() {
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !userData.user) {
+    setShopName("");
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("shops")
+    .select("name")
+    .eq("owner_id", userData.user.id)
+    .maybeSingle();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  setShopName(data?.name || "");
 }
   const menu = [ 
     { name: "Dashboard", icon: LayoutDashboard },
