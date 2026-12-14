@@ -1,92 +1,192 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { CalendarDays, Users, Scissors, LayoutDashboard, Settings, Clock, Plus, Menu, TrendingUp } from "lucide-react";
-import { supabase } from "./supabase";
 
+import React, { useState } from "react";
+import ReactDOM from "react-dom/client";
+import {
+  CalendarDays,
+  Users,
+  Scissors,
+  LayoutDashboard,
+  Settings,
+  Clock,
+  Plus,
+  Menu,
+  TrendingUp
+} from "lucide-react";
 import "./style.css";
 
 function App() {
+  const [activePage, setActivePage] = useState("Dashboard");
+  const [appointments, setAppointments] = useState([]);
+
+  const menu = [
+    { name: "Dashboard", icon: LayoutDashboard },
+    { name: "Appointments", icon: CalendarDays },
+    { name: "Customers", icon: Users },
+    { name: "Services", icon: Scissors },
+    { name: "Settings", icon: Settings }
+  ];
+
+  function addAppointment() {
+    const name = prompt("Enter the customer's name:");
+    if (name && name.trim()) {
+      setAppointments([...appointments, name.trim()]);
+      setActivePage("Appointments");
+    }
+  }
+
+  function renderPage() {
+    switch (activePage) {
+      case "Appointments":
+        return (
+          <>
+            <h2>Appointments</h2>
+            <p>Manage your barbershop bookings.</p>
+            <button className="primary" onClick={addAppointment}>
+              <Plus size={17} /> New appointment
+            </button>
+            {appointments.length === 0 ? (
+              <div className="empty-state">
+                <Clock size={30} />
+                <h3>No appointments yet</h3>
+                <p>Your appointments will appear here.</p>
+              </div>
+            ) : (
+              appointments.map((name, index) => (
+                <div className="stat-card" key={index}>
+                  {name}
+                </div>
+              ))
+            )}
+          </>
+        );
+
+      case "Customers":
+        return (
+          <>
+            <h2>Customers</h2>
+            <p>Your customer database will appear here.</p>
+            <div className="empty-state">
+              <Users size={30} />
+              <h3>Customer management</h3>
+              <p>Customer profiles will be connected to Supabase next.</p>
+            </div>
+          </>
+        );
+
+      case "Services":
+        return (
+          <>
+            <h2>Services</h2>
+            <p>Manage your haircut services, prices and durations.</p>
+            <div className="empty-state">
+              <Scissors size={30} />
+              <h3>Your services</h3>
+              <p>Your services will be loaded from your database.</p>
+            </div>
+          </>
+        );
+
+      case "Settings":
+        return (
+          <>
+            <h2>Settings</h2>
+            <p>Manage your barbershop account.</p>
+            <div className="empty-state">
+              <Settings size={30} />
+              <h3>Business settings</h3>
+              <p>Opening hours, business details and team settings.</p>
+            </div>
+          </>
+        );
+
+      default:
+        return (
+          <>
+            <div className="welcome">
+              <div>
+                <p className="eyebrow">YOUR BUSINESS AT A GLANCE</p>
+                <h2>Welcome back.</h2>
+                <p>Here's what's happening in your barbershop today.</p>
+              </div>
+              <button className="primary" onClick={addAppointment}>
+                <Plus size={17} /> New appointment
+              </button>
+            </div>
+
+            <div className="stats">
+              <div className="stat-card">
+                <span>Today's appointments</span>
+                <strong>08</strong>
+                <small><CalendarDays size={14} /> Your daily schedule</small>
+              </div>
+              <div className="stat-card">
+                <span>Total customers</span>
+                <strong>124</strong>
+                <small><Users size={14} /> Customer database</small>
+              </div>
+              <div className="stat-card">
+                <span>Services offered</span>
+                <strong>06</strong>
+                <small><Scissors size={14} /> Active services</small>
+              </div>
+              <div className="stat-card">
+                <span>Business growth</span>
+                <strong>+12%</strong>
+                <small><TrendingUp size={14} /> Sample statistic</small>
+              </div>
+            </div>
+
+            <div className="appointments">
+              <h3>Today's schedule</h3>
+              <p>Your upcoming appointments</p>
+              <div className="empty-state">
+                <Clock size={30} />
+                <h3>Your schedule starts here</h3>
+                <p>Appointments will appear here once your booking system is connected.</p>
+                <button className="primary" onClick={addAppointment}>
+                  <Plus size={16} /> Add appointment
+                </button>
+              </div>
+            </div>
+          </>
+        );
+    }
+  }
+
   return (
     <div className="app">
       <aside className="sidebar">
         <h1 className="logo">SLOTLY<span>.</span></h1>
-
         <p className="menu-label">MENU</p>
-
         <nav>
-          <a className="active"><LayoutDashboard size={18} /> Dashboard</a>
-          <a><CalendarDays size={18} /> Appointments</a>
-          <a><Users size={18} /> Customers</a>
-          <a><Scissors size={18} /> Services</a>
-          <a><Settings size={18} /> Settings</a>
+          {menu.map(({ name, icon: Icon }) => (
+            <button
+              key={name}
+              className={activePage === name ? "active" : ""}
+              onClick={() => setActivePage(name)}
+            >
+              <Icon size={18} />
+              {name}
+            </button>
+          ))}
         </nav>
-
         <div className="sidebar-bottom">
-          <div className="avatar">A</div>
-          <div>
-            <strong>My Barbershop</strong>
-            <small>Owner account</small>
-          </div>
+          <strong>My Barbershop</strong>
+          <small>Owner account</small>
         </div>
       </aside>
 
       <main className="main">
         <header className="topbar">
-          <button className="mobile-menu"><Menu /></button>
-          <span>Workspace / Dashboard</span>
+          <button className="mobile-menu" onClick={() => setActivePage("Dashboard")}>
+            <Menu />
+          </button>
+          <span>Workspace / {activePage}</span>
           <div className="profile">A</div>
         </header>
 
         <section className="content">
-          <div className="welcome">
-            <div>
-              <p className="eyebrow">YOUR BUSINESS AT A GLANCE</p>
-              <h2>Welcome back.</h2>
-              <p>Here's what's happening in your barbershop today.</p>
-            </div>
-            <button className="primary"><Plus size={17} /> New appointment</button>
-          </div>
-
-          <div className="stats">
-            <div className="stat-card">
-              <span>Today's appointments</span>
-              <strong>08</strong>
-              <small><CalendarDays size={14} /> Your daily schedule</small>
-            </div>
-            <div className="stat-card">
-              <span>Total customers</span>
-              <strong>124</strong>
-              <small><Users size={14} /> Customer database</small>
-            </div>
-            <div className="stat-card">
-              <span>Services offered</span>
-              <strong>06</strong>
-              <small><Scissors size={14} /> Active services</small>
-            </div>
-            <div className="stat-card">
-              <span>Business growth</span>
-              <strong>+12%</strong>
-              <small><TrendingUp size={14} /> Sample statistic</small>
-            </div>
-          </div>
-
-          <section className="appointments">
-            <div className="section-heading">
-              <div>
-                <h3>Today's schedule</h3>
-                <p>Your upcoming appointments</p>
-              </div>
-              <button className="secondary">View calendar</button>
-            </div>
-
-            <div className="empty-state">
-              <div className="empty-icon"><Clock size={25} /></div>
-              <h3>Your schedule starts here</h3>
-              <p>Appointments will appear here once your booking system is connected.</p>
-              <button className="primary"><Plus size={16} /> Add appointment</button>
-            </div>
-          </section>
-
+          {renderPage()}
           <footer>© 2026 SLOTLY · Barber business management</footer>
         </section>
       </main>
