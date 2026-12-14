@@ -16,13 +16,46 @@ import "./style.css";
 import { supabase } from "./supabase";
 function App() {
 const [session, setSession] = useState(null);
-const [email, setEmail] = useState("");
+ React.useEffect(() => {
+  let mounted = true;
+
+  supabase.auth.getSession().then(({ data }) => {
+    if (mounted) {
+      setSession(data.session);
+    }
+  });
+
+  const { data: listener } = supabase.auth.onAuthStateChange(
+    (_event, session) => {
+      setSession(session);
+    }
+  );
+
+  return () => {
+    mounted = false;
+    listener.subscription.unsubscribe();
+  };
+}, []);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [activePage, setActivePage] = useState("Dashboard");
   const [appointments, setAppointments] = useState([]);
 
 
 const [shopName, setShopName] = useState("");
+  async function handleLogin() {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  setSession(data.session);
+}
   const menu = [ 
     { name: "Dashboard", icon: LayoutDashboard },
     { name: "Appointments", icon: CalendarDays },
@@ -38,7 +71,35 @@ const [shopName, setShopName] = useState("");
       setActivePage("Appointments");
     }
   }
+if (!session) {
+  return (
+    <div className="login-page">
+      <div className="login-card">
+        <h1 className="logo">SLOTLY<span>.</span></h1>
+        <h2>Welcome back</h2>
+        <p>Sign in to manage your barbershop.</p>
 
+        <input
+          type="email"
+          placeholder="Email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <button className="primary" onClick={handleLogin}>
+          Sign in
+        </button>
+      </div>
+    </div>
+  );
+}
   function renderPage() {
     switch (activePage) {
       case "Appointments":
