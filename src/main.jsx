@@ -32,7 +32,7 @@ if (!session) {
   setShopName("");
   setServices([]);
 }
-  );
+  });
 
   return () => {
     mounted = false;
