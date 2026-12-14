@@ -81,6 +81,32 @@ const { data: listener } = supabase.auth.onAuthStateChange(
   }
 
   setShopName(data?.name || "");
+}async function loadServices() {
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !userData.user) return;
+
+  const { data: shop, error: shopError } = await supabase
+    .from("shops")
+    .select("id")
+    .eq("owner_id", userData.user.id)
+    .maybeSingle();
+
+  if (shopError || !shop) return;
+
+  const { data, error } = await supabase
+    .from("services")
+    .select("*")
+    .eq("shop_id", shop.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  setServices(data || []);
 }
   const menu = [ 
     { name: "Dashboard", icon: LayoutDashboard },
