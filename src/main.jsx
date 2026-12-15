@@ -353,6 +353,9 @@ if (!session) {
       <button onClick={() => editService(service)}>
   Edit
 </button>
+  <button onClick={() => deleteService(service)}>
+  Delete
+</button>
     </div>
   ))
 )}
