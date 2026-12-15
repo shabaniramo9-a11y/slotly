@@ -359,6 +359,7 @@ async function editAppointment(appointment) {
     { name: "Customers", icon: Users },
     { name: "Services", icon: Scissors },
     { name: "Barbers", icon: Users },
+    { name: "Working Hours", icon: Clock },
     { name: "Settings", icon: Settings }
   ];
 async function addAppointment() {
@@ -832,6 +833,35 @@ case "Appointments":
       </div>
     </>
   );
+            case "Working Hours":
+        return (
+          <>
+             <h2>Working Hours</h2>
+             <p>Manage your barbers' availability.</p>
+
+            <div className="empty-state">
+              <Clock size={30} />
+              <h3>Barber availability</h3>
+              <p>Set the days and times each barber is available.</p>
+
+              {barbers.length === 0 ? (
+                <p>Add a barber first.</p>
+              ) : (
+                barbers.map((barber) => (
+                  <div key={barber.id}>
+                    <strong>{barber.name}</strong>
+                    <p>
+                      {availability.filter(
+                        (item) => item.barber_id === barber.id
+                        ).length} working-hour entries
+                        </p>
+                  </div>
+                ))
+              )}
+            </div>
+          </>
+        );
+
       case "Settings":
         return (
           <>
