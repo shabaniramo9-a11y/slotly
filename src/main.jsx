@@ -437,6 +437,7 @@ if (!session) {
             <div key={barber.id}>
               <strong>{barber.name}</strong>
               <p>{barber.is_active ? "Active" : "Inactive"}</p>
+              <button onClick={() => editBarber(barber)}>Edit</button>
             </div>
           ))
         )}
