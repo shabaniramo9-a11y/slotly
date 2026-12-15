@@ -551,53 +551,126 @@ if (!session) {
 }
   function renderPage() {
     switch (activePage) {
-      case "Appointments":
-        return (
-          <h2>Appointments</h2>
-<p>Manage your barbershop bookings.</p>
+     
+case "Appointments":
+  return (
+    <>
+      <h2>Appointments</h2>
+      <p>Manage your barbershop bookings.</p>
 
-<button
-  className="primary"
-  onClick={() => setShowBookingForm(!showBookingForm)}
->
-  <Plus size={17} /> {showBookingForm ? "Close" : "New appointment"}
-</button>
-            {appointments.length === 0 ? (
-              <div className="empty-state">
-                <Clock size={30} />
-                <h3>No appointments yet</h3>
-                <p>Your appointments will appear here.</p>
-              </div>
-            ) : (
-              appointments.map((appointment) => (
-  <div className="stat-card" key={appointment.id}>
-    <strong>{appointment.customer_name}</strong>
-    <p>Barber: {appointment.barber_name}</p>
-    <p>{new Date(appointment.starts_at).toLocaleString()}</p>
-    
-    <p>Status:</p>
-<select
-  value={appointment.status}
-  onChange={(e) => updateAppointmentStatus(appointment, e.target.value)}
->
-  <option value="pending">Pending</option>
-  <option value="confirmed">Confirmed</option>
-  <option value="completed">Completed</option>
-  <option value="cancelled">Cancelled</option>
-</select>
-    <div className="card-actions">
-  <button onClick={() => editAppointment(appointment)}>
-    Edit
-  </button>
-  <button onClick={() => deleteAppointment(appointment)}>
-    Delete
-  </button>
-</div>
-  </div>
-))
-            )}
-          </>
-        );
+      <button
+        className="primary"
+        onClick={() => setShowBookingForm(!showBookingForm)}
+      >
+        <Plus size={17} /> {showBookingForm ? "Close" : "New appointment"}
+      </button>
+
+      {showBookingForm && (
+        <div className="stat-card">
+          <h3>New appointment</h3>
+
+          <input
+            placeholder="Customer name"
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+          />
+
+          <input
+            type="email"
+            placeholder="Customer email (optional)"
+            value={customerEmail}
+            onChange={(e) => setCustomerEmail(e.target.value)}
+          />
+
+          <input
+            type="tel"
+            placeholder="Customer phone (optional)"
+            value={customerPhone}
+            onChange={(e) => setCustomerPhone(e.target.value)}
+          />
+
+          <select
+            value={selectedBarber}
+            onChange={(e) => setSelectedBarber(e.target.value)}
+          >
+            <option value="">Choose a barber</option>
+            {barbers.filter(b => b.is_active).map(barber => (
+              <option key={barber.id} value={barber.id}>
+                {barber.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedService}
+            onChange={(e) => setSelectedService(e.target.value)}
+          >
+            <option value="">Choose a service</option>
+            {services.filter(s => s.is_active).map(service => (
+              <option key={service.id} value={service.id}>
+                {service.name} - €{Number(service.price_cents / 100).toFixed(2)}
+              </option>
+            ))}
+          </select>
+
+          <input
+            type="date"
+            value={appointmentDate}
+            onChange={(e) => setAppointmentDate(e.target.value)}
+          />
+
+          <input
+            type="time"
+            value={appointmentTime}
+            onChange={(e) => setAppointmentTime(e.target.value)}
+          />
+
+          <button className="primary" onClick={addAppointment}>
+            Save appointment
+          </button>
+        </div>
+      )}
+
+      {appointments.length === 0 ? (
+        <div className="empty-state">
+          <Clock size={30} />
+          <h3>No appointments yet</h3>
+          <p>Your appointments will appear here.</p>
+        </div>
+      ) : (
+        appointments.map((appointment) => (
+          <div className="stat-card" key={appointment.id}>
+            <strong>{appointment.customer_name}</strong>
+            <p>Barber: {appointment.barber_name}</p>
+            <p>{new Date(appointment.starts_at).toLocaleString()}</p>
+
+            <p>Status:</p>
+            <select
+              value={appointment.status}
+              onChange={(e) =>
+                updateAppointmentStatus(appointment, e.target.value)
+              }
+            >
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+
+            <div className="card-actions">
+              <button onClick={() => editAppointment(appointment)}>
+                Edit
+              </button>
+              <button onClick={() => deleteAppointment(appointment)}>
+                Delete
+              </button>
+            </div>
+          </div>
+        ))
+      )}
+    </>
+  );
+
 
       case "Customers":
         return (
