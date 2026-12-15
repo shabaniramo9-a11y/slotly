@@ -331,6 +331,9 @@ if (!session) {
       <strong>{service.name}</strong>
       <p>{service.description}</p>
       <p>{service.duration_minutes} minutes · €{(service.price_cents / 100).toFixed(2)}</p>
+      <button onClick={() => editService(service)}>
+  Edit
+</button>
     </div>
   ))
 )}
