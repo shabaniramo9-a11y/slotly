@@ -328,7 +328,8 @@ async function editAppointment(appointment) {
   async function addAppointment() {
   const customerName = prompt("Enter customer's name:");
   if (!customerName || !customerName.trim()) return;
-
+  const customerEmail = prompt("Enter customer's email (optional):") || "";
+const customerPhone = prompt("Enter customer's phone (optional):") || "";
   const barberName = prompt("Enter barber's name:");
   if (!barberName || !barberName.trim()) return;
 
@@ -363,6 +364,8 @@ async function editAppointment(appointment) {
   const { error } = await supabase.from("appointments").insert({
     shop_id: shop.id,
     customer_name: customerName.trim(),
+    customer_email: customerEmail.trim(),
+customer_phone: customerPhone.trim(),
     barber_name: barberName.trim(),
     starts_at: startsAt.toISOString(),
     ends_at: endsAt.toISOString(),
