@@ -43,6 +43,7 @@ if (!session) {
   const [password, setPassword] = useState("");
   const [activePage, setActivePage] = useState("Dashboard");
   const [appointments, setAppointments] = useState([]);
+  const [availability, setAvailability] = useState([]);
   const [services, setServices] = useState([]);
   const [barbers, setBarbers] = useState([]);
   const [shopName, setShopName] = useState("");
@@ -143,6 +144,33 @@ const [appointmentTime, setAppointmentTime] = useState("");
 
   setBarbers(data || []);
 }
+
+  async function loadAvailability() {
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !userData.user) return;
+
+  const { data: shop, error: shopError } = await supabase
+    .from("shops")
+    .select("id")
+    .eq("owner_id", userData.user.id)
+    .maybeSingle();
+
+  if (shopError || !shop) return;
+
+  const { data, error } = await supabase
+    .from("barber_availability")
+    .select("*")
+    .eq("shop_id", shop.id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  setAvailability(data || []);
+}
   async function loadAppointments() {
   const { data: userData, error: userError } =
     await supabase.auth.getUser();
@@ -169,7 +197,7 @@ const [appointmentTime, setAppointmentTime] = useState("");
   }
 
   setAppointments(data || []);
-}
+} 
   async function addBarber() {
   const name = prompt("Enter barber name:");
   if (!name || !name.trim()) return;
@@ -321,6 +349,7 @@ async function editAppointment(appointment) {
     loadShop();
     loadServices();
     loadBarbers();
+    loadAvailability();
     loadAppointments();
   }
 }, [session]);
