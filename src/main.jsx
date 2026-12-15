@@ -135,6 +135,33 @@ if (!session) {
 
   setBarbers(data || []);
 }
+  async function loadAppointments() {
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !userData.user) return;
+
+  const { data: shop, error: shopError } = await supabase
+    .from("shops")
+    .select("id")
+    .eq("owner_id", userData.user.id)
+    .maybeSingle();
+
+  if (shopError || !shop) return;
+
+  const { data, error } = await supabase
+    .from("appointments")
+    .select("*")
+    .eq("shop_id", shop.id)
+    .order("starts_at", { ascending: true });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  setAppointments(data || []);
+}
   async function addBarber() {
   const name = prompt("Enter barber name:");
   if (!name || !name.trim()) return;
