@@ -189,6 +189,25 @@ if (!session) {
 
   await loadBarbers();
 }
+  async function deleteBarber(barber) {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${barber.name}?`
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabase
+    .from("barbers")
+    .delete()
+    .eq("id", barber.id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadBarbers();
+}
   React.useEffect(() => {
   if (session) {
     loadShop();
