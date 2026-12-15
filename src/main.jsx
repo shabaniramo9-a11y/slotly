@@ -234,6 +234,55 @@ if (!session) {
   }
 
   await loadBarbers();
+}async function deleteAppointment(appointment) {
+  const confirmed = window.confirm(
+    `Delete appointment for ${appointment.customer_name}?`
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabase
+    .from("appointments")
+    .delete()
+    .eq("id", appointment.id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadAppointments();
+}
+
+async function editAppointment(appointment) {
+  const customerName = prompt(
+    "Customer name:",
+    appointment.customer_name
+  );
+
+  if (!customerName || !customerName.trim()) return;
+
+  const barberName = prompt(
+    "Barber name:",
+    appointment.barber_name
+  );
+
+  if (!barberName || !barberName.trim()) return;
+
+  const { error } = await supabase
+    .from("appointments")
+    .update({
+      customer_name: customerName.trim(),
+      barber_name: barberName.trim()
+    })
+    .eq("id", appointment.id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadAppointments();
 }
   React.useEffect(() => {
   if (session) {
