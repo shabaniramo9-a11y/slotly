@@ -135,6 +135,42 @@ if (!session) {
 
   setBarbers(data || []);
 }
+  async function addBarber() {
+  const name = prompt("Enter barber name:");
+  if (!name || !name.trim()) return;
+
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("Please sign in again.");
+    return;
+  }
+
+  const { data: shop, error: shopError } = await supabase
+    .from("shops")
+    .select("id")
+    .eq("owner_id", userData.user.id)
+    .maybeSingle();
+
+  if (shopError || !shop) {
+    alert("Could not find your barbershop.");
+    return;
+  }
+
+  const { error } = await supabase.from("barbers").insert({
+    shop_id: shop.id,
+    name: name.trim(),
+    is_active: true
+  });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadBarbers();
+}
   React.useEffect(() => {
   if (session) {
     loadShop();
