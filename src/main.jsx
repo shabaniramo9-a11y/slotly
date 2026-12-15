@@ -513,6 +513,14 @@ if (!session) {
     <p>Barber: {appointment.barber_name}</p>
     <p>{new Date(appointment.starts_at).toLocaleString()}</p>
     <p>Status: {appointment.status}</p>
+    <div className="card-actions">
+  <button onClick={() => editAppointment(appointment)}>
+    Edit
+  </button>
+  <button onClick={() => deleteAppointment(appointment)}>
+    Delete
+  </button>
+</div>
   </div>
 ))
             )}
