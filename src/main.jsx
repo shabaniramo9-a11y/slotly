@@ -380,6 +380,7 @@ async function addAppointment() {
   if (shopError || !shop) {
     alert("Could not find your barbershop.");
     return;
+    } 
   const { data: conflicts, error: conflictError } = await supabase
   .from("appointments")
   .select("id")
