@@ -253,7 +253,19 @@ if (!session) {
 
   await loadAppointments();
 }
+async function updateAppointmentStatus(appointment, status) {
+  const { error } = await supabase
+    .from("appointments")
+    .update({ status })
+    .eq("id", appointment.id);
 
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadAppointments();
+}
 async function editAppointment(appointment) {
   const customerName = prompt(
     "Customer name:",
