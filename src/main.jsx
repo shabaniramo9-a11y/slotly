@@ -587,7 +587,8 @@ if (!session) {
         )
         .map(appointment => (
           <div className="stat-card" key={appointment.id}>
-            <strong>{appointment.customer_name}</strong>
+           <details>
+  <summary><strong>{appointment.customer_name}</strong></summary>
            <p>Email: {appointment.customer_email || "Not provided"}</p>
 <p>Phone: {appointment.customer_phone || "Not provided"}</p>
             <p>
@@ -597,6 +598,18 @@ if (!session) {
                   appointment.customer_name.trim().toLowerCase()
               ).length} appointments
             </p>
+             <h4>Appointment history</h4>
+{appointments
+  .filter(item =>
+    item.customer_name.trim().toLowerCase() ===
+    appointment.customer_name.trim().toLowerCase()
+  )
+  .map(item => (
+    <p key={item.id}>
+      {new Date(item.starts_at).toLocaleString()} — {item.status}
+    </p>
+  ))}
+             </details>
           </div>
         ))
     )}
