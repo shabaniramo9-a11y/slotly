@@ -240,6 +240,7 @@ if (!session) {
     loadShop();
     loadServices();
     loadBarbers();
+    loadAppointments();
   }
 }, [session]);
   const menu = [ 
