@@ -380,9 +380,25 @@ async function addAppointment() {
   if (shopError || !shop) {
     alert("Could not find your barbershop.");
     return;
-  }
+  const { data: conflicts, error: conflictError } = await supabase
+  .from("appointments")
+  .select("id")
+  .eq("shop_id", shop.id)
+  .eq("barber_name", barber.name)
+  .neq("status", "cancelled")
+  .lt("starts_at", endsAt.toISOString())
+  .gt("ends_at", startsAt.toISOString())
+  .limit(1);
 
-  const { error } = await supabase.from("appointments").insert({
+if (conflictError) {
+  alert(conflictError.message);
+  return;
+}
+
+if (conflicts && conflicts.length > 0) {
+  alert("This barber already has an appointment at that time. Choose another time.");
+  return;
+}
     shop_id: shop.id,
     service_id: service.id,
     customer_name: customerName.trim(),
