@@ -171,6 +171,24 @@ if (!session) {
 
   await loadBarbers();
 }
+
+  async function editBarber(barber) {
+  const name = prompt("Edit barber name:", barber.name);
+
+  if (!name || !name.trim()) return;
+
+  const { error } = await supabase
+    .from("barbers")
+    .update({ name: name.trim() })
+    .eq("id", barber.id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadBarbers();
+}
   React.useEffect(() => {
   if (session) {
     loadShop();
