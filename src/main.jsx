@@ -551,15 +551,40 @@ if (!session) {
 
       case "Customers":
         return (
-          <>
-            <h2>Customers</h2>
-            <p>Your customer database will appear here.</p>
-            <div className="empty-state">
-              <Users size={30} />
-              <h3>Customer management</h3>
-              <p>Customer profiles will be connected to Supabase next.</p>
-            </div>
-          </>
+         <>
+  <h2>Customers</h2>
+  <p>Manage your barbershop customers.</p>
+
+  <div className="empty-state">
+    <Users size={30} />
+    <h3>Customer database</h3>
+
+    {appointments.length === 0 ? (
+      <p>No customers yet. Customers will appear after appointments are created.</p>
+    ) : (
+      appointments
+        .filter((appointment, index) =>
+          appointments.findIndex(
+            item =>
+              item.customer_name.trim().toLowerCase() ===
+              appointment.customer_name.trim().toLowerCase()
+          ) === index
+        )
+        .map(appointment => (
+          <div className="stat-card" key={appointment.id}>
+            <strong>{appointment.customer_name}</strong>
+            <p>
+              {appointments.filter(
+                item =>
+                  item.customer_name.trim().toLowerCase() ===
+                  appointment.customer_name.trim().toLowerCase()
+              ).length} appointments
+            </p>
+          </div>
+        ))
+    )}
+  </div>
+</>
         );
 
       case "Services":
