@@ -252,13 +252,58 @@ if (!session) {
     { name: "Settings", icon: Settings }
   ];
 
-  function addAppointment() {
-    const name = prompt("Enter the customer's name:");
-    if (name && name.trim()) {
-      setAppointments([...appointments, name.trim()]);
-      setActivePage("Appointments");
-    }
+  async function addAppointment() {
+  const customerName = prompt("Enter customer's name:");
+  if (!customerName || !customerName.trim()) return;
+
+  const barberName = prompt("Enter barber's name:");
+  if (!barberName || !barberName.trim()) return;
+
+  const startInput = prompt("Enter appointment date and time (YYYY-MM-DDTHH:MM):");
+  if (!startInput) return;
+
+  const startsAt = new Date(startInput);
+  if (isNaN(startsAt.getTime())) {
+    alert("Please enter a valid date and time.");
+    return;
   }
+
+  const endsAt = new Date(startsAt.getTime() + 30 * 60000);
+
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError || !userData.user) {
+    alert("Please sign in again.");
+    return;
+  }
+
+  const { data: shop, error: shopError } = await supabase
+    .from("shops")
+    .select("id")
+    .eq("owner_id", userData.user.id)
+    .maybeSingle();
+
+  if (shopError || !shop) {
+    alert("Could not find your barbershop.");
+    return;
+  }
+
+  const { error } = await supabase.from("appointments").insert({
+    shop_id: shop.id,
+    customer_name: customerName.trim(),
+    barber_name: barberName.trim(),
+    starts_at: startsAt.toISOString(),
+    ends_at: endsAt.toISOString(),
+    status: "pending"
+  });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadAppointments();
+  setActivePage("Appointments");
+}
   async function addService() {
   const name = prompt("Enter service name:");
   if (!name || !name.trim()) return;
