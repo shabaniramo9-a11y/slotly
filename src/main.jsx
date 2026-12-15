@@ -157,6 +157,50 @@ if (!session) {
       setActivePage("Appointments");
     }
   }
+  async function addService() {
+  const name = prompt("Enter service name:");
+  if (!name || !name.trim()) return;
+
+  const duration = Number(prompt("Duration in minutes:", "30"));
+  const price = Number(prompt("Price in euros:", "25"));
+
+  if (!duration || duration <= 0 || price < 0 || !Number.isFinite(price)) {
+    alert("Please enter a valid duration and price.");
+    return;
+  }
+
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError || !userData.user) {
+    alert("Please sign in again.");
+    return;
+  }
+
+  const { data: shop, error: shopError } = await supabase
+    .from("shops")
+    .select("id")
+    .eq("owner_id", userData.user.id)
+    .maybeSingle();
+
+  if (shopError || !shop) {
+    alert("Could not find your barbershop.");
+    return;
+  }
+
+  const { error } = await supabase.from("services").insert({
+    shop_id: shop.id,
+    name: name.trim(),
+    duration_minutes: duration,
+    price_cents: Math.round(price * 100),
+    is_active: true
+  });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadServices();
+}
 if (!session) {
   return (
     <div className="login-page">
@@ -230,6 +274,7 @@ if (!session) {
           <>
             <h2>Services</h2>
             <p>Manage your haircut services, prices and durations.</p>
+            <button onClick={addService}>+ Add Service</button>
             <div className="empty-state">
               <Scissors size={30} />
               <h3>Your services</h3>
