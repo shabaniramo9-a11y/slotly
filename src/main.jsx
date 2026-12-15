@@ -458,11 +458,14 @@ if (!session) {
                 <p>Your appointments will appear here.</p>
               </div>
             ) : (
-              appointments.map((name, index) => (
-                <div className="stat-card" key={index}>
-                  {name}
-                </div>
-              ))
+              appointments.map((appointment) => (
+  <div className="stat-card" key={appointment.id}>
+    <strong>{appointment.customer_name}</strong>
+    <p>Barber: {appointment.barber_name}</p>
+    <p>{new Date(appointment.starts_at).toLocaleString()}</p>
+    <p>Status: {appointment.status}</p>
+  </div>
+))
             )}
           </>
         );
