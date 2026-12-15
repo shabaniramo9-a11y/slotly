@@ -398,7 +398,8 @@ if (conflictError) {
 if (conflicts && conflicts.length > 0) {
   alert("This barber already has an appointment at that time. Choose another time.");
   return;
-}
+} 
+    const { error } = await supabase.from("appointments").insert({
     shop_id: shop.id,
     service_id: service.id,
     customer_name: customerName.trim(),
