@@ -46,6 +46,14 @@ if (!session) {
   const [services, setServices] = useState([]);
   const [barbers, setBarbers] = useState([]);
   const [shopName, setShopName] = useState("");
+  const [showBookingForm, setShowBookingForm] = useState(false);
+const [customerName, setCustomerName] = useState("");
+const [customerEmail, setCustomerEmail] = useState("");
+const [customerPhone, setCustomerPhone] = useState("");
+const [selectedBarber, setSelectedBarber] = useState("");
+const [selectedService, setSelectedService] = useState("");
+const [appointmentDate, setAppointmentDate] = useState("");
+const [appointmentTime, setAppointmentTime] = useState("");
   async function handleLogin() {
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
@@ -324,27 +332,40 @@ async function editAppointment(appointment) {
     { name: "Barbers", icon: Users },
     { name: "Settings", icon: Settings }
   ];
-
-  async function addAppointment() {
-  const customerName = prompt("Enter customer's name:");
-  if (!customerName || !customerName.trim()) return;
-  const customerEmail = prompt("Enter customer's email (optional):") || "";
-const customerPhone = prompt("Enter customer's phone (optional):") || "";
-  const barberName = prompt("Enter barber's name:");
-  if (!barberName || !barberName.trim()) return;
-
-  const startInput = prompt("Enter appointment date and time (YYYY-MM-DD HH:MM):");
-  if (!startInput) return;
-
-  const startsAt = new Date(startInput);
-  if (isNaN(startsAt.getTime())) {
-    alert("Please enter a valid date and time.");
+async function addAppointment() {
+  if (
+    !customerName.trim() ||
+    !selectedBarber ||
+    !selectedService ||
+    !appointmentDate ||
+    !appointmentTime
+  ) {
+    alert("Please complete all required fields.");
     return;
   }
 
-  const endsAt = new Date(startsAt.getTime() + 30 * 60000);
+  const barber = barbers.find(item => item.id === selectedBarber);
+  const service = services.find(item => item.id === selectedService);
 
-  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (!barber || !service) {
+    alert("Please select a valid barber and service.");
+    return;
+  }
+
+  const startsAt = new Date(`${appointmentDate}T${appointmentTime}`);
+
+  if (isNaN(startsAt.getTime()) || startsAt <= new Date()) {
+    alert("Please select a valid future date and time.");
+    return;
+  }
+
+  const endsAt = new Date(
+    startsAt.getTime() + Number(service.duration_minutes) * 60000
+  );
+
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
   if (userError || !userData.user) {
     alert("Please sign in again.");
     return;
@@ -363,10 +384,11 @@ const customerPhone = prompt("Enter customer's phone (optional):") || "";
 
   const { error } = await supabase.from("appointments").insert({
     shop_id: shop.id,
+    service_id: service.id,
     customer_name: customerName.trim(),
-    customer_email: customerEmail.trim(),
-customer_phone: customerPhone.trim(),
-    barber_name: barberName.trim(),
+    customer_email: customerEmail.trim() || null,
+    customer_phone: customerPhone.trim() || null,
+    barber_name: barber.name,
     starts_at: startsAt.toISOString(),
     ends_at: endsAt.toISOString(),
     status: "pending"
@@ -378,6 +400,16 @@ customer_phone: customerPhone.trim(),
   }
 
   await loadAppointments();
+
+  setCustomerName("");
+  setCustomerEmail("");
+  setCustomerPhone("");
+  setSelectedBarber("");
+  setSelectedService("");
+  setAppointmentDate("");
+  setAppointmentTime("");
+  setShowBookingForm(false);
+
   setActivePage("Appointments");
 }
   async function addService() {
@@ -521,12 +553,15 @@ if (!session) {
     switch (activePage) {
       case "Appointments":
         return (
-          <>
-            <h2>Appointments</h2>
-            <p>Manage your barbershop bookings.</p>
-            <button className="primary" onClick={addAppointment}>
-              <Plus size={17} /> New appointment
-            </button>
+          <h2>Appointments</h2>
+<p>Manage your barbershop bookings.</p>
+
+<button
+  className="primary"
+  onClick={() => setShowBookingForm(!showBookingForm)}
+>
+  <Plus size={17} /> {showBookingForm ? "Close" : "New appointment"}
+</button>
             {appointments.length === 0 ? (
               <div className="empty-state">
                 <Clock size={30} />
