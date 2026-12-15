@@ -308,7 +308,7 @@ async function editAppointment(appointment) {
   const barberName = prompt("Enter barber's name:");
   if (!barberName || !barberName.trim()) return;
 
-  const startInput = prompt("Enter appointment date and time (YYYY-MM-DDTHH:MM):");
+  const startInput = prompt("Enter appointment date and time (YYYY-MM-DD HH:MM):");
   if (!startInput) return;
 
   const startsAt = new Date(startInput);
