@@ -246,6 +246,25 @@ if (!session) {
 
   await loadServices();
 }
+  async function deleteService(service) {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete ${service.name}?`
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabase
+    .from("services")
+    .delete()
+    .eq("id", service.id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadServices();
+}
 if (!session) {
   return (
     <div className="login-page">
