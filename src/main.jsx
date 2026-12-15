@@ -400,6 +400,31 @@ if (!session) {
           </>
         );
 
+      case "Barbers":
+  return (
+    <>
+      <h2>Barbers</h2>
+      <p>Manage your barbershop team.</p>
+
+      <button onClick={addBarber}>+ Add Barber</button>
+
+      <div className="empty-state">
+        <Users size={30} />
+        <h3>Your team</h3>
+
+        {barbers.length === 0 ? (
+          <p>No barbers added yet.</p>
+        ) : (
+          barbers.map((barber) => (
+            <div key={barber.id}>
+              <strong>{barber.name}</strong>
+              <p>{barber.is_active ? "Active" : "Inactive"}</p>
+            </div>
+          ))
+        )}
+      </div>
+    </>
+  );
       case "Settings":
         return (
           <>
