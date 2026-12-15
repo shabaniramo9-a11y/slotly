@@ -201,6 +201,51 @@ if (!session) {
 
   await loadServices();
 }
+  async function editService(service) {
+  const name = prompt("Service name:", service.name);
+  if (name === null || !name.trim()) return;
+
+  const durationInput = prompt(
+    "Duration in minutes:",
+    service.duration_minutes
+  );
+  if (durationInput === null) return;
+
+  const priceInput = prompt(
+    "Price in euros:",
+    (service.price_cents / 100).toFixed(2)
+  );
+  if (priceInput === null) return;
+
+  const duration = Number(durationInput);
+  const price = Number(priceInput);
+
+  if (
+    !Number.isFinite(duration) ||
+    duration <= 0 ||
+    !Number.isFinite(price) ||
+    price < 0
+  ) {
+    alert("Please enter a valid duration and price.");
+    return;
+  }
+
+  const { error } = await supabase
+    .from("services")
+    .update({
+      name: name.trim(),
+      duration_minutes: duration,
+      price_cents: Math.round(price * 100)
+    })
+    .eq("id", service.id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadServices();
+}
 if (!session) {
   return (
     <div className="login-page">
