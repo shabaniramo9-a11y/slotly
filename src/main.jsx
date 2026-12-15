@@ -588,6 +588,8 @@ if (!session) {
         .map(appointment => (
           <div className="stat-card" key={appointment.id}>
             <strong>{appointment.customer_name}</strong>
+           <p>Email: {appointment.customer_email || "Not provided"}</p>
+<p>Phone: {appointment.customer_phone || "Not provided"}</p>
             <p>
               {appointments.filter(
                 item =>
