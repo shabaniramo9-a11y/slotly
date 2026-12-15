@@ -198,7 +198,19 @@ if (!session) {
 
   await loadBarbers();
 }
+async function toggleBarberStatus(barber) {
+  const { error } = await supabase
+    .from("barbers")
+    .update({ is_active: !barber.is_active })
+    .eq("id", barber.id);
 
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  await loadBarbers();
+}
   async function editBarber(barber) {
   const name = prompt("Edit barber name:", barber.name);
 
@@ -636,6 +648,9 @@ if (!session) {
             <div key={barber.id}>
               <strong>{barber.name}</strong>
               <p>{barber.is_active ? "Active" : "Inactive"}</p>
+              <button onClick={() => toggleBarberStatus(barber)}>
+              {barber.is_active ? "Deactivate" : "Activate"}
+             </button>
               <button onClick={() => editBarber(barber)}>Edit</button>
               <button onClick={() => deleteBarber(barber)}>Delete</button>
             </div>
