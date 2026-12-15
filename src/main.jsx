@@ -513,6 +513,16 @@ if (!session) {
     <p>Barber: {appointment.barber_name}</p>
     <p>{new Date(appointment.starts_at).toLocaleString()}</p>
     <p>Status: {appointment.status}</p>
+    <p>Status:</p>
+<select
+  value={appointment.status}
+  onChange={(e) => updateAppointmentStatus(appointment, e.target.value)}
+>
+  <option value="pending">Pending</option>
+  <option value="confirmed">Confirmed</option>
+  <option value="completed">Completed</option>
+  <option value="cancelled">Cancelled</option>
+</select>
     <div className="card-actions">
   <button onClick={() => editAppointment(appointment)}>
     Edit
