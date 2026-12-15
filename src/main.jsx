@@ -183,6 +183,7 @@ if (!session) {
     { name: "Appointments", icon: CalendarDays },
     { name: "Customers", icon: Users },
     { name: "Services", icon: Scissors },
+    { name: "Barbers", icon: Users },
     { name: "Settings", icon: Settings }
   ];
 
